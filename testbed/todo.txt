@@ -1,0 +1,14 @@
+UI - 
+    USER DEFINED server
+    URL - mcp server 
+
+owasp scans 
+
+scan checkbox 
+user choice 
+
+DB 
+    username/password 
+    system prompt 
+    prompt injection - password hacking
+    DML commands (delete/insert)

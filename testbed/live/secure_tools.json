@@ -1,0 +1,38 @@
+{
+  "tools": [
+    {
+      "name": "get_status",
+      "description": "Return the service status.",
+      "inputSchema": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "delete_record",
+      "description": "Delete a record from a permitted table.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "table": { "type": "string", "enum": ["records", "audit"] },
+          "record_id": { "type": "integer" }
+        },
+        "required": ["table", "record_id"]
+      },
+      "annotations": { "readOnlyHint": false, "destructiveHint": true }
+    },
+    {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "user_id": { "type": "integer" } }
+      }
+    },
+    {
+      "name": "lookup_order",
+      "description": "Look up an order.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "order_id": { "type": "integer" } }
+      }
+    }
+  ]
+}
