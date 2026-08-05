@@ -1,0 +1,15 @@
+# Render blueprint: one Docker web service that serves both the API and the UI.
+# Point Render at this repo and it picks this up automatically.
+
+services:
+  - type: web
+    name: mcp-scanner
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # The UI is same-origin in production, so no cross-origin callers are
+      # allowed by default. Set this only if you host the frontend elsewhere.
+      - key: CORS_ORIGINS
+        value: ""

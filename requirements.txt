@@ -1,0 +1,11 @@
+# Runtime dependencies for the web service (api/app.py).
+# The CLI-only extras live in pyproject.toml; this file is what Render installs.
+
+# scanner core
+typer>=0.12
+rich>=13.7
+
+# web layer
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9

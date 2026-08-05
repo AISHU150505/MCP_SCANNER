@@ -1,0 +1,19 @@
+.git/
+.claude/
+
+# Reinstalled inside the image by `npm ci`.
+frontend/node_modules/
+frontend/dist/
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Not needed at runtime.
+tests/
+testbed/
+*.log
+.env

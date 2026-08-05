@@ -8,16 +8,22 @@ Wraps the existing scanner. Two endpoints mirror the two CLI modes:
 Both return the same JSON the CLI's --format json produces, plus a "mode" tag
 so the frontend knows which shape it received.
 
+In production this same app also serves the built React UI from frontend/dist,
+so the whole thing runs as one service and the frontend's relative /api/... calls
+resolve against the same origin.
+
 Run it:  uvicorn api.app:app --reload --port 8000
 """
 
 from __future__ import annotations
 
+import os
 import tempfile
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from mcpscan.core.registry import all_rules
@@ -32,10 +38,18 @@ from mcpscan.report.json_out import to_dict as source_to_dict
 
 app = FastAPI(title="mcpscan API", version="0.1.0")
 
-# The React dev server runs on a different origin; allow it to call us.
+# In production the UI is served from this same origin, so no CORS is needed.
+# In development the Vite dev server sits on :5173 and must be allowed through.
+# CORS_ORIGINS ("a,b,c" or "*") overrides the defaults if you need another host.
+_origins_env = os.environ.get("CORS_ORIGINS", "").strip()
+if _origins_env:
+    ALLOWED_ORIGINS = [o.strip() for o in _origins_env.split(",") if o.strip()]
+else:
+    ALLOWED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -129,3 +143,12 @@ def scan_live(req: LiveRequest) -> dict:
 
     report = run_live_scan(tools, target=req.url.strip())
     return {"mode": "live", **live_to_dict(report)}
+
+
+# --- static UI -------------------------------------------------------------
+# Mounted last so every /api/... route above wins the match first. Present only
+# after `npm run build`; in development Vite serves the UI itself on :5173.
+_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+
+if _DIST.is_dir():
+    app.mount("/", StaticFiles(directory=_DIST, html=True), name="ui")
